@@ -1,0 +1,53 @@
+{
+  "labelled_posts": 41038,
+  "distinct_core_titles": 4136,
+  "C_grid": {
+    "0.1": {
+      "macro_f1": 0.6002587163245487,
+      "accuracy": 0.6481553681953311
+    },
+    "0.3": {
+      "macro_f1": 0.6153491489226766,
+      "accuracy": 0.6627028607631951
+    },
+    "1.0": {
+      "macro_f1": 0.6227277013865382,
+      "accuracy": 0.6702568351284176
+    }
+  },
+  "best_C": 1.0,
+  "grouped_cv_macro_f1": 0.6227277013865382,
+  "grouped_cv_accuracy": 0.6702568351284176,
+  "per_family_f1": {
+    "Architecture & Engineering": 0.772,
+    "Arts, Design, Media & Sports": 0.53,
+    "Building & Grounds Maintenance": 0.621,
+    "Business & Financial Operations": 0.575,
+    "Community & Social Service": 0.716,
+    "Construction & Extraction": 0.358,
+    "Cybersecurity": 0.741,
+    "Data, Databases & Analytics": 0.577,
+    "Education & Library": 0.716,
+    "Farming, Fishing & Forestry": 0.027,
+    "Food Preparation & Serving": 0.774,
+    "Healthcare Practitioners": 0.828,
+    "Healthcare Support": 0.633,
+    "IT Infrastructure & Support": 0.566,
+    "Installation, Maintenance & Repair": 0.716,
+    "Legal": 0.866,
+    "Life, Physical & Social Science": 0.57,
+    "Management": 0.604,
+    "Office & Administrative Support": 0.633,
+    "Personal Care & Service": 0.38,
+    "Production": 0.648,
+    "Protective Service": 0.686,
+    "Sales": 0.657,
+    "Software & Web Development": 0.748,
+    "Transportation & Material Moving": 0.627
+  },
+  "linkedin_check_posts": 61527,
+  "linkedin_consistency": 0.6762071935898061,
+  "linkedin_baseline_family": "Management",
+  "linkedin_baseline_consistency": 0.328798738765095,
+  "vocabulary_size": 200000
+}

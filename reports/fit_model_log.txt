@@ -1,0 +1,116 @@
+Computing pair features ...
+                           0      1
+skill_coverage         0.227  0.282
+text_similarity        0.030  0.037
+experience_shortfall   0.780  0.830
+experience_surplus     4.029  3.056
+education_shortfall    0.112  0.128
+education_surplus      0.238  0.211
+seniority_gap         -0.206 -0.022
+same_job_family        0.369  0.544
+career_family_overlap  0.416  0.518
+1. Tuning C (cv-grouped) ...
+   C=0.01: PR-AUC 0.347
+   C=0.1: PR-AUC 0.348
+   C=1.0: PR-AUC 0.348
+   C=10.0: PR-AUC 0.348
+2. Evaluation ...
+   cv-grouped: {'pr_auc': 0.34788659023524937, 'roc_auc': 0.6467719166666667, 'f1': 0.4419164882226981, 'brier': 0.17940296841501954, 'positive_rate': 0.25, 'n': 8000, 'baseline_skill_coverage_pr_auc': 0.2819295809720883, 'baseline_skill_coverage_roc_auc': 0.5744865}
+   job-grouped: {'pr_auc': 0.33078509703218983, 'roc_auc': 0.6288289166666666, 'f1': 0.4389973687854868, 'brier': 0.18217808578139263, 'positive_rate': 0.25, 'n': 8000, 'baseline_skill_coverage_pr_auc': 0.2819295809720883, 'baseline_skill_coverage_roc_auc': 0.5744865}
+   cv+job disjoint: {'pr_auc': 0.33626628615981874, 'roc_auc': 0.6314815371210528, 'f1': 0.428, 'brier': 0.17920803748272723, 'positive_rate': 0.24362089914945323, 'n': 1646, 'baseline_skill_coverage_pr_auc': 0.2763845090613439, 'baseline_skill_coverage_roc_auc': 0.5874851025047823}
+2b. Shortcut check: job text alone ...
+   {'label_variance_explained_by_job_id': 0.3923826631879054, 'job_text_only_roc_auc_cv-grouped': 0.872148125, 'job_text_only_roc_auc_job-grouped': 0.5862461666666667}
+3. Drop-one-feature ablation (cv-grouped PR-AUC) ...
+   without skill_coverage: PR-AUC drops by -0.0001
+   without text_similarity: PR-AUC drops by +0.0108
+   without experience_shortfall: PR-AUC drops by +0.0016
+   without experience_surplus: PR-AUC drops by +0.0097
+   without education_shortfall: PR-AUC drops by +0.0003
+   without education_surplus: PR-AUC drops by +0.0030
+   without seniority_gap: PR-AUC drops by +0.0003
+   without same_job_family: PR-AUC drops by +0.0035
+   without career_family_overlap: PR-AUC drops by +0.0026
+4. Final model + from-scratch check ...
+   {'max_coef_difference': 8.480791627335504e-05, 'intercept_difference': 3.818695874224787e-05, 'max_probability_difference': 0.00012961360709368153, 'iterations': 512}
+5. Extra: 3-class (No / Potential / Good) ...
+   {'macro_f1': 0.3683028308875773, 'accuracy': 0.514, 'majority_baseline_accuracy': 0.5}
+findfont: Failed to find font weight semibold for DejaVu Sans, now using 700.
+{
+  "C_grid_pr_auc": {
+    "0.01": 0.3473492042030598,
+    "0.1": 0.34784534816510254,
+    "1.0": 0.3478805612117759,
+    "10.0": 0.34788659023524937
+  },
+  "C": 10.0,
+  "threshold": 0.19265081803280573,
+  "evaluation": {
+    "cv-grouped": {
+      "pr_auc": 0.34788659023524937,
+      "roc_auc": 0.6467719166666667,
+      "f1": 0.4419164882226981,
+      "brier": 0.17940296841501954,
+      "positive_rate": 0.25,
+      "n": 8000,
+      "baseline_skill_coverage_pr_auc": 0.2819295809720883,
+      "baseline_skill_coverage_roc_auc": 0.5744865
+    },
+    "job-grouped": {
+      "pr_auc": 0.33078509703218983,
+      "roc_auc": 0.6288289166666666,
+      "f1": 0.4389973687854868,
+      "brier": 0.18217808578139263,
+      "positive_rate": 0.25,
+      "n": 8000,
+      "baseline_skill_coverage_pr_auc": 0.2819295809720883,
+      "baseline_skill_coverage_roc_auc": 0.5744865
+    },
+    "cv+job disjoint": {
+      "pr_auc": 0.33626628615981874,
+      "roc_auc": 0.6314815371210528,
+      "f1": 0.428,
+      "brier": 0.17920803748272723,
+      "positive_rate": 0.24362089914945323,
+      "n": 1646,
+      "baseline_skill_coverage_pr_auc": 0.2763845090613439,
+      "baseline_skill_coverage_roc_auc": 0.5874851025047823
+    }
+  },
+  "shortcut_check": {
+    "label_variance_explained_by_job_id": 0.3923826631879054,
+    "job_text_only_roc_auc_cv-grouped": 0.872148125,
+    "job_text_only_roc_auc_job-grouped": 0.5862461666666667
+  },
+  "ablation_pr_auc_drop": {
+    "skill_coverage": -0.00010045795979474192,
+    "text_similarity": 0.01078045940063399,
+    "experience_shortfall": 0.0015699519606989787,
+    "experience_surplus": 0.009692936911793404,
+    "education_shortfall": 0.00028666500760032854,
+    "education_surplus": 0.0029633774377358924,
+    "seniority_gap": 0.0002937318820870338,
+    "same_job_family": 0.0035020427649398167,
+    "career_family_overlap": 0.0025891249220257873
+  },
+  "coefficients": {
+    "text_similarity": 0.2307,
+    "experience_shortfall": -0.1181,
+    "experience_surplus": -0.3083,
+    "education_surplus": -0.1044,
+    "seniority_gap": -0.0408,
+    "same_job_family": 0.2006,
+    "career_family_overlap": 0.1278
+  },
+  "intercept": -1.1676071381561584,
+  "scratch_vs_sklearn": {
+    "max_coef_difference": 8.480791627335504e-05,
+    "intercept_difference": 3.818695874224787e-05,
+    "max_probability_difference": 0.00012961360709368153,
+    "iterations": 512
+  },
+  "three_class": {
+    "macro_f1": 0.3683028308875773,
+    "accuracy": 0.514,
+    "majority_baseline_accuracy": 0.5
+  }
+}
