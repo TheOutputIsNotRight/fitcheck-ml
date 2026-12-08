@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
 
 import pandas as pd
 
@@ -113,10 +114,8 @@ def _strip_vendor(name: str) -> str:
 
 def _add_onet_hot_technologies(vocab: Vocabulary, matcher_for_check: "SkillMatcher") -> int:
     """Add O*NET hot / in-demand software that the curated list does not cover."""
-    sw = pd.read_parquet(paths.ONET / "software_skills.parquet")
-    hot = sw[(sw["Hot Technology"] == "Y") | (sw["In Demand"] == "Y")]
     added = 0
-    for name in sorted(hot["Workplace Example"].unique()):
+    for name in onet_hot_technology_names():
         if matcher_for_check.extract(name):       # already covered by a curated alias
             continue
         # Skip generic category names ("Reporting software", "Software
@@ -191,10 +190,32 @@ class SkillMatcher:
         return s.category if s else "Other"
 
 
+HOT_TECH_FILE = Path(__file__).parent / "resources" / "onet_hot_technologies.txt"
+
+
+def onet_hot_technology_names() -> list[str]:
+    """O*NET hot / in-demand software names.
+
+    Read from a small file shipped inside the package, so the deployed app
+    builds exactly the same vocabulary as training without the raw O*NET data.
+    ``write_hot_technology_file`` regenerates it from the raw data.
+    """
+    lines = HOT_TECH_FILE.read_text(encoding="utf-8").splitlines()
+    return [l for l in lines if l and not l.startswith("#")]
+
+
+def write_hot_technology_file() -> int:
+    sw = pd.read_parquet(paths.ONET / "software_skills.parquet")
+    names = sorted(sw[(sw["Hot Technology"] == "Y") | (sw["In Demand"] == "Y")]["Workplace Example"].unique())
+    header = HOT_TECH_FILE.read_text(encoding="utf-8").splitlines()[:3]
+    HOT_TECH_FILE.write_text("\n".join(header + names) + "\n", encoding="utf-8")
+    return len(names)
+
+
 def build_vocabulary(include_onet: bool = True) -> Vocabulary:
     vocab = Vocabulary()
     _parse_curated(vocab)
-    if include_onet and (paths.ONET / "software_skills.parquet").exists():
+    if include_onet:
         _add_onet_hot_technologies(vocab, SkillMatcher(vocab))
     return vocab
 

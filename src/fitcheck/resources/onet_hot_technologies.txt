@@ -1,0 +1,334 @@
+# O*NET 31.0 Software Skills marked Hot Technology or In Demand (Workplace Example names).
+# Source: O*NET 31.0 Database, U.S. Department of Labor/Employment and Training Administration, CC BY 4.0.
+# Regenerate with scripts/build_dataset.py after a data update.
+ADP Workforce Now
+AJAX
+ANSYS simulation software
+Adobe Acrobat
+Adobe After Effects
+Adobe Analytics
+Adobe Audition
+Adobe Creative Cloud software
+Adobe Illustrator
+Adobe InDesign
+Adobe Photoshop
+Adobe Photoshop Lightroom
+Adobe Premiere Pro
+Adobe XD
+Ahrefs Site Explorer
+Alteryx software
+Amadeus CRS
+Amazon DynamoDB
+Amazon Elastic Compute Cloud EC2
+Amazon Redshift
+Amazon Web Services AWS CloudFormation
+Amazon Web Services AWS SageMaker
+Amazon Web Services AWS software
+Ansible software
+Apache Airflow
+Apache Cassandra
+Apache Hadoop
+Apache Hive
+Apache JMeter
+Apache Kafka
+Apache Maven
+Apache Spark
+Apache Subversion SVN
+Apache Tomcat
+Appium
+Apple Final Cut Pro
+Apple Safari
+Apple iOS
+Apple macOS
+Applicant tracking software
+Archivists' Toolkit
+Articulate Storyline
+Asana
+Atlassian Bitbucket
+Atlassian Confluence
+Atlassian JIRA
+Aurora HelioScope
+Autodesk AutoCAD
+Autodesk AutoCAD Civil 3D
+Autodesk Fusion 360
+Autodesk Inventor
+Autodesk Maya
+Autodesk Navisworks
+Autodesk Revit
+Bash
+Bentley MicroStation
+Bing Ads
+Bioconductor software
+Blackbaud The Raiser's Edge
+Bootstrap
+Border Gateway Protocol BGP
+Business software applications
+C
+C#
+C++
+Canva
+Cascading style sheets CSS
+Chaos Enscape
+Chatbot software
+Chef
+Cisco Webex
+Clinical trial management software
+ConstructConnect PlanSwift
+Content management systems CMS
+Cubic Synchro Studio
+DaVinci Resolve
+Dassault Systemes CATIA
+Dassault Systemes SolidWorks
+Disassembler software
+Django
+Docker
+Drupal
+ESRI ArcGIS ArcPy
+ESRI ArcGIS Survey 123
+ESRI ArcGIS software
+ESRI ArcView
+ETAP
+Eclipse IDE
+Elasticsearch
+Electronic lab notebook software
+Embedded systems development software
+Enterprise application integration EAI software
+Epic Systems
+Extensible markup language XML
+Facebook
+Figma
+Firewall software
+Forsk Atoll
+G-code
+Geographic information system GIS software
+Geographic information system GIS systems
+Git
+GitHub
+GitLab
+Go
+Google
+Google Ads
+Google Analytics
+Google Android
+Google Angular
+Google Docs
+Google Looker Analytics
+Google Meet
+Google Sheets
+Google Tag Manager
+Google Workspace software
+Grafana Labs Grafana Cloud
+GraphQL
+Guidance Software EnCase Enterprise
+HEC-HMS
+HEC-RAS
+Henry Schein Dentrix
+Hibernate ORM
+HubSpot software
+Hugging Face
+Hypertext markup language HTML
+IBM DB2
+IBM SPSS Statistics
+IBM Terraform
+IBM WebSphere MQ
+Informatica software
+Intuit QuickBooks
+Intuit TurboTax
+Inventory control system software
+Inventory management systems
+JUnit
+JavaScript
+JavaScript Object Notation JSON
+JavaScript framework software
+Jenkins CI
+Kali Linux
+Kronos Workforce Timekeeper
+Kubernetes
+LangChain
+Learning management system LMS
+Linux
+Lumion
+MEDITECH software
+MITRE ATT&CK software
+Magellan Firmware
+Marketo Marketing Automation
+Mastercam computer-aided design and manufacturing software
+MathWorks Simulink
+Maxon Cinema 4D
+McNeel Rhinoceros 3D
+Mechanical electrical plumbing MEP design software
+Metasploit
+Microsoft .NET Framework
+Microsoft ASP.NET
+Microsoft Access
+Microsoft Active Directory
+Microsoft Active Server Pages ASP
+Microsoft Azure Data Factory
+Microsoft Azure DevOps Services
+Microsoft Azure software
+Microsoft Edge
+Microsoft Excel
+Microsoft Internet Information Services (IIS)
+Microsoft Internet Information Services (IIS) Manager
+Microsoft Office software
+Microsoft Outlook
+Microsoft Playwright
+Microsoft Power Automate
+Microsoft Power BI
+Microsoft Power Platform software
+Microsoft PowerPoint
+Microsoft PowerShell
+Microsoft Project
+Microsoft SQL Server
+Microsoft SQL Server Integration Services SSIS
+Microsoft SQL Server Reporting Services SSRS
+Microsoft SharePoint
+Microsoft Team Foundation Server
+Microsoft Teams
+Microsoft Visio
+Microsoft Visual Basic
+Microsoft Visual Basic for Applications VBA
+Microsoft Visual Studio
+Microsoft Windows
+Microsoft Windows Server
+Microsoft Word
+MongoDB
+Moz search engine optimization SEO software
+Mozilla Firefox
+MySQL
+National Instruments LabVIEW
+NavisWorks Jetstream
+Nmap
+NoSQL
+Node.js
+NumPy
+On Center On-Screen Takeoff
+OpenRoads Designer
+Operational Data Store ODS software
+Oracle Cloud software
+Oracle Database
+Oracle HRIS
+Oracle Java
+Oracle Java 2 Platform Enterprise Edition J2EE
+Oracle PL/SQL
+Oracle PeopleSoft
+Oracle Primavera Enterprise Project Portfolio Management
+Oracle SQL Developer
+Order management software
+Orion Law Management Systems Orion
+Outage management system OMS
+PCI Express PCIe
+PHP
+PTC Creo Parametric
+PTV Vissim
+PVsyst
+Patient management software
+Payroll software
+Perforce software
+Perl
+Portswigger BurP Suite
+PostgreSQL
+Postman
+Procore software
+Productivity software
+Prometheus
+Property management system PMS software
+Puppet
+Purchasing software
+PySpark
+PyTorch
+Python
+QGIS
+Qualtrics Insight
+Qualys Cloud Platform
+R
+REDCap Research Electronic Data Capture
+REST Assured
+RESTful API
+React
+Red Hat Enterprise Linux
+Red Hat OpenShift
+Redis
+Relational database management system software
+Reporting software
+RockWare ArcMap
+RockWare MODFLOW
+Ruby
+Rust programming language
+SAP Concur
+SAP ERP
+SAP software
+SAS
+SAS JMP
+SKM Systems Analysis Power Tools
+Sabre Central Command
+Salesforce software
+Scala
+Scikit-learn
+Screaming Frog SEO Spider
+Selenium
+Semrush
+ServiceNow
+Shell script
+Shopify software
+SideFX Houdini
+Siemens Teamcenter
+Simulation program with integrated circuit emphasis SPICE
+Single sign-on SSO
+Slack
+Snakemake
+Snowflake
+Software development tools
+Solidity
+Sparta Systems TrackWise
+Splunk Enterprise
+Spring Boot
+Spring Framework
+Springshare LibGuides
+StataCorp Stata
+Statistical software
+Structured query language SQL
+Student information systems SIS software
+Swift
+SystemVerilog
+Tableau
+Tax compliance property tax management software
+Tax software
+TechSmith Camtasia
+Tenable Nessus
+TensorFlow
+Teradata Database
+TestNG
+The MathWorks MATLAB
+Thomson Reuters Westlaw
+TikTok
+Tool command language Tcl
+Transact-SQL
+Transportation management system TMS software
+Trimble SketchUp Pro
+TypeScript
+UNIX
+UNIX Shell
+Unity Technologies Unity
+Unreal Technology Unreal Engine
+Vector database software
+Verilog
+Version control software
+Very high speed integrated circuit VHSIC hardware description language VHDL simulation software
+Video editing software
+Vue.js
+Warehouse management system WMS
+Web application framework software
+Web application software
+Web browser software
+Web server software
+WordPress
+Workday software
+Xactware Xactimate
+Yardi software
+Zemax
+Zoom
+eClinicalWorks EHR software
+eMASS
+jQuery
+pandas

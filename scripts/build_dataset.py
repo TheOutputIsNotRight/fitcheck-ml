@@ -23,7 +23,7 @@ from joblib import Parallel, delayed
 
 from fitcheck import onet, paths
 from fitcheck import profile as prof
-from fitcheck.skills import get_matcher
+from fitcheck.skills import get_matcher, write_hot_technology_file
 from fitcheck.text import clean_text
 
 N_JOBS = -2  # all CPU cores but one
@@ -206,6 +206,9 @@ def build_fit_pairs() -> None:
 
 
 if __name__ == "__main__":
+    # Refresh the packaged O*NET hot-technology list first (the vocabulary reads it).
+    print(f"hot technologies: {write_hot_technology_file()}")
+    get_matcher.cache_clear()
     build_occupations()
     build_fit_pairs()
     build_postings()
