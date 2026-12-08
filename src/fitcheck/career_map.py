@@ -161,6 +161,25 @@ class CareerMap:
         prof = (self._profiles.loc[w.index].mul(w, axis=0)).sum().to_numpy()
         return prof, w.sort_values(ascending=False)
 
+    def family_mix_from_skills(self, skills: set[str]) -> np.ndarray:
+        """Smooth family mix for a skill set, used by the fit model.
+
+        Weighted average of the GMM memberships of the occupations that use
+        the skills (same IDF weights as ``profile_from_skills``). Running the
+        GMM on the averaged profile instead gives near one-hot mixes that can
+        jump between families when one skill is added; this version moves
+        gradually, so adding a job's own skills almost always moves a CV
+        towards that job.
+        """
+        if not hasattr(self, "_occ_membership"):
+            self._occ_membership = self.gmm.predict_proba(self.map_latent)
+            self._occ_row = {c: i for i, c in enumerate(self.occupations["code"])}
+        _, w = self.profile_from_skills(skills)
+        if w.empty:
+            return np.full(self.n_families, 1 / self.n_families)
+        rows = [self._occ_row[c] for c in w.index]
+        return (self._occ_membership[rows] * w.to_numpy()[:, None]).sum(axis=0)
+
     def place_user(self, skills: set[str], quiz: dict[str, float] | None = None) -> dict:
         """Full D7 placement: CV estimate, then quiz answers override their items.
 

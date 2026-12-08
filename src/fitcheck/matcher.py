@@ -19,6 +19,7 @@ intercept add up exactly to the model's score.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from datetime import date
 
 import joblib
 import numpy as np
@@ -87,7 +88,7 @@ class FitCheck:
         """``extra_skills``/``removed_skills`` come from the editable skill chips (D26)."""
         text = clean_text(text)
         skills = (set(get_matcher().extract(text)) | set(extra_skills or ())) - set(removed_skills or ())
-        years = prof.cv_experience_years(text)
+        years = prof.cv_experience_years(text, current_year=date.today().year)
         return CVProfile(text, skills, years, prof.cv_education(text), prof.seniority_from_years(years))
 
     @staticmethod
@@ -123,7 +124,13 @@ class FitCheck:
         model = self.fit_model["model"]
         scaler, lr = model.named_steps["standardscaler"], model.named_steps["logisticregression"]
         cols = self.fit_model["features"]
-        z = scaler.transform(X[cols])
+        # Clip to the 1st-99th percentile of the training pairs: a logistic
+        # regression extrapolates linearly, so e.g. a very short CV (whose
+        # wording overlap with a post can be 5+ standard deviations above a
+        # typical pair) would otherwise dominate the score.
+        lo, hi = self.fit_model.get("feature_min"), self.fit_model.get("feature_max")
+        Xc = X[cols].clip(lower=pd.Series(lo), upper=pd.Series(hi), axis=1) if lo else X[cols]
+        z = scaler.transform(Xc)
         return pd.DataFrame(z * lr.coef_[0], columns=cols, index=X.index), float(lr.intercept_[0])
 
     def score(self, cv: CVProfile, jobs: list[JobProfile]) -> pd.DataFrame:

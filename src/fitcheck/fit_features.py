@@ -10,7 +10,8 @@
 | education_surplus       | education levels held beyond those asked (>= 0)            |
 | seniority_gap           | job seniority minus CV seniority (scale 0-4)               |
 | same_job_family         | 1 if the SVM puts CV and job in the same job family        |
-| career_family_overlap   | overlap of the GMM family mixes of CV and job (0-1)        |
+| career_family_overlap   | overlap of the GMM family mixes of CV and job (0-1):       |
+|                         | sum over families of min(p_cv, p_job)                      |
 
 Gaps are split into a shortfall part and a surplus part (hinge features)
 because their effects differ: in the labelled pairs, being OVERqualified
@@ -84,12 +85,30 @@ class PairFeaturizer:
         return self
 
     # Per-document parts, computed once per unique CV or job --------------
+    # Results are cached in memory: in the app the same live job posts are
+    # scored for every visitor, so their family and family mix are computed
+    # once. (Only derived numbers are cached, keyed by a hash; CV text is not kept.)
+    _family_cache: dict = field(default_factory=dict, repr=False)
+    _mix_cache: dict = field(default_factory=dict, repr=False)
+    CACHE_LIMIT = 20_000
+
     def job_family(self, texts: list[str]) -> np.ndarray:
-        return self.job_classifier.predict(texts)
+        keys = [hash(t) for t in texts]
+        todo = [i for i, k in enumerate(keys) if k not in self._family_cache]
+        if todo:
+            preds = self.job_classifier.predict([texts[i] for i in todo])
+            if len(self._family_cache) > self.CACHE_LIMIT:
+                self._family_cache.clear()
+            self._family_cache.update({keys[i]: p for i, p in zip(todo, preds)})
+        return np.array([self._family_cache[k] for k in keys])
 
     def family_mix(self, skills: set[str]) -> np.ndarray:
-        profile, _ = self.career_map.profile_from_skills(set(skills))
-        return self.career_map.family_probabilities(profile)[0]
+        key = frozenset(skills)
+        if key not in self._mix_cache:
+            if len(self._mix_cache) > self.CACHE_LIMIT:
+                self._mix_cache.clear()
+            self._mix_cache[key] = self.career_map.family_mix_from_skills(set(skills))
+        return self._mix_cache[key]
 
     # Pair features ----------------------------------------------------------
     def transform(self, pairs: pd.DataFrame) -> pd.DataFrame:

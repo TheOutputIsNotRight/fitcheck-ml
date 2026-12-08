@@ -231,7 +231,10 @@ def main() -> None:
     print("  ", three_class)
 
     # Save. The featurizer's TF-IDF is fitted on all fit-pair texts for the app.
-    bundle = {"model": final, "features": FEATURES, "threshold": threshold, "C": C}
+    bundle = {"model": final, "features": FEATURES, "threshold": threshold, "C": C,
+              # 1st-99th percentile of the training pairs: the app clips to this range.
+              "feature_min": X[FEATURES].quantile(0.01).to_dict(),
+              "feature_max": X[FEATURES].quantile(0.99).to_dict()}
     joblib.dump(bundle, paths.MODELS / "fit_model.joblib")
     joblib.dump(featurizer.tfidf, paths.MODELS / "fit_tfidf.joblib")
     X.assign(label_binary=y, label=pairs["label"], cv_id=pairs["cv_id"], job_id=pairs["job_id"]).to_parquet(

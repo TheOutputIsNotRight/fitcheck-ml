@@ -65,15 +65,16 @@ def _year_of(date: str) -> int | None:
     return int(m.group(0)) if m else None
 
 
-def cv_experience_years(text: str) -> float:
+def cv_experience_years(text: str, current_year: int | None = None) -> float:
     """Career span in years from the date ranges in a CV.
 
-    Uses earliest start -> latest end. "Present" means the latest year that
-    appears anywhere in the CV (we do not know when the CV was written).
+    Uses earliest start -> latest end. "Present" means ``current_year`` for a
+    live CV; for dataset CVs (written at an unknown date) it means the latest
+    year that appears anywhere in the CV.
     Falls back to an explicit "N years of experience" phrase.
     """
     t = clean_text(text)
-    all_years = [int(y) for y in re.findall(_YEAR, t)]
+    all_years = [int(y) for y in re.findall(_YEAR, t)] + ([current_year] if current_year else [])
     now = max(all_years) if all_years else None
     starts, ends = [], []
     for a, b in _RANGE.findall(t):
