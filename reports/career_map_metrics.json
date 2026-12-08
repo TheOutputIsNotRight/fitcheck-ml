@@ -1,0 +1,32 @@
+{
+  "n_occupations": 910,
+  "n_features": 68,
+  "pca_components": 16,
+  "pca_variance_kept": 0.8570401559439396,
+  "covariance": "tied",
+  "k": 21,
+  "gmm_ari_vs_official_families": 0.38594486196022076,
+  "kmeans_ari_vs_official_families": 0.2805302197439142,
+  "gmm_vs_kmeans_ari": 0.43729024010840256,
+  "gmm_silhouette": 0.10258196593859303,
+  "kmeans_silhouette": 0.14494013545107404,
+  "kmeans_best_silhouette_k": 2,
+  "mean_max_membership_prob": 0.948104506366592,
+  "share_occupations_below_80pct_membership": 0.0945054945054945,
+  "abilities_experiment_ari_vs_official": 0.4295298322552195,
+  "abilities_experiment_pca_components": 20,
+  "quiz_items": [
+    "K: Medicine and Dentistry",
+    "S: Troubleshooting",
+    "K: Food Production",
+    "S: Science",
+    "S: Writing",
+    "S: Social Perceptiveness",
+    "K: Engineering and Technology",
+    "K: History and Archeology",
+    "S: Programming",
+    "K: Fine Arts",
+    "S: Mathematics",
+    "K: Building and Construction"
+  ]
+}

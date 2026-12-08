@@ -1,0 +1,84 @@
+[0] n=127 name='Production & Machine Operation'
+    occupations: ['Forging Machine Setters, Operators, and Tenders, Metal and Plastic', 'Shoe Machine Operators and Tenders', 'Coating, Painting, and Spraying Machine Setters, Operators, and Tenders', 'Textile Winding, Twisting, and Drawing Out Machine Setters, Operators, and Tenders', 'Cutting, Punching, and Press Machine Setters, Operators, and Tenders, Metal and Plastic', 'Mixing and Blending Machine Setters, Operators, and Tenders', 'Grinding, Lapping, Polishing, and Buffing Machine Tool Setters, Operators, and Tenders, Metal and Plastic', 'Printing Press Operators']
+    official families: {'Production': 80, 'Construction & Extraction': 18, 'Transportation & Material Moving': 15}
+    high on: ['Operation and Control', 'Operations Monitoring', 'Equipment Maintenance', 'Production and Processing', 'Repairing']
+[1] n=56 name='Engineering & Architecture'
+    occupations: ['Fire-Prevention and Protection Engineers', 'Aerospace Engineers', 'Energy Engineers, Except Wind and Solar', 'Transportation Engineers', 'Civil Engineers', 'Architects, Except Landscape and Naval', 'Chemical Engineers', 'Water/Wastewater Engineers']
+    official families: {'Architecture & Engineering': 40, 'Management': 4, 'Business & Financial Operations': 4}
+    high on: ['Engineering and Technology', 'Design', 'Physics', 'Technology Design', 'Operations Analysis']
+[2] n=34 name='Teaching & Training'
+    occupations: ['Elementary School Teachers, Except Special Education', 'Special Education Teachers, Kindergarten', 'Adult Basic Education, Adult Secondary Education, and English as a Second Language Instructors', 'Special Education Teachers, Middle School', 'Kindergarten Teachers, Except Special Education', 'Special Education Teachers, Elementary School', 'Tutors', 'Teaching Assistants, Postsecondary']
+    official families: {'Education & Library': 31, 'Business & Financial Operations': 1, 'Life, Physical & Social Science': 1}
+    high on: ['Instructing', 'Education and Training', 'Learning Strategies', 'History and Archeology', 'Philosophy and Theology']
+[3] n=66 name='Legal & Administrative Records'
+    occupations: ['Judicial Law Clerks', 'Court Reporters and Simultaneous Captioners', 'Administrative Law Judges, Adjudicators, and Hearing Officers', 'Paralegals and Legal Assistants', 'Correspondence Clerks', 'Court, Municipal, and License Clerks', 'Legal Secretaries and Administrative Assistants', 'Title Examiners, Abstractors, and Searchers']
+    official families: {'Office & Administrative Support': 29, 'Business & Financial Operations': 16, 'Legal': 7}
+    high on: ['Administrative', 'Law and Government', 'English Language', 'Economics and Accounting', 'Reading Comprehension']
+[4] n=46 name='Customer-Facing Service'
+    occupations: ['Shampooers', 'Crossing Guards and Flaggers', 'Maids and Housekeeping Cleaners', 'Orderlies', 'Cashiers', 'Amusement and Recreation Attendants', 'Ushers, Lobby Attendants, and Ticket Takers', 'Models']
+    official families: {'Personal Care & Service': 17, 'Office & Administrative Support': 7, 'Protective Service': 4}
+    high on: ['Customer and Personal Service', 'Sales and Marketing', 'Service Orientation', 'Food Production', 'Foreign Language']
+[5] n=25 name='Transportation & Aviation'
+    occupations: ['Airline Pilots, Copilots, and Flight Engineers', 'Air Traffic Controllers', 'Commercial Pilots', 'Bus Drivers, School', 'Subway and Streetcar Operators', 'Railroad Conductors and Yardmasters', 'Cargo and Freight Agents', 'Railroad Brake, Signal, and Switch Operators and Locomotive Firers']
+    official families: {'Transportation & Material Moving': 20, 'Protective Service': 2, 'Office & Administrative Support': 1}
+    high on: ['Transportation', 'Public Safety and Security', 'Geography', 'Operation and Control', 'Operations Monitoring']
+[6] n=31 name='Life Sciences & Research'
+    occupations: ['Biologists', 'Biochemists and Biophysicists', 'Bioinformatics Scientists', 'Chemistry Teachers, Postsecondary', 'Geneticists', 'Epidemiologists', 'Microbiologists', 'Zoologists and Wildlife Biologists']
+    official families: {'Life, Physical & Social Science': 21, 'Education & Library': 5, 'Management': 2}
+    high on: ['Science', 'Biology', 'Chemistry', 'Mathematics', 'Physics']
+[7] n=23 name='Sales & Client Acquisition'
+    occupations: ['Sales Representatives, Wholesale and Manufacturing, Except Technical and Scientific Products', 'Travel Agents', 'Sales Representatives, Wholesale and Manufacturing, Technical and Scientific Products', 'Insurance Sales Agents', 'Telemarketers', 'Parts Salespersons', 'Real Estate Sales Agents', 'Solar Sales Representatives and Assessors']
+    official families: {'Sales': 15, 'Office & Administrative Support': 3, 'Business & Financial Operations': 2}
+    high on: ['Sales and Marketing', 'Persuasion', 'Negotiation', 'Service Orientation', 'Customer and Personal Service']
+[8] n=68 name='Installation & Repair'
+    occupations: ['Telecommunications Equipment Installers and Repairers, Except Line Installers', 'Audiovisual Equipment Installers and Repairers', 'Radio, Cellular, and Tower Equipment Installers and Repairers', 'Elevator and Escalator Installers and Repairers', 'Solar Thermal Installers and Technicians', 'Electronic Equipment Installers and Repairers, Motor Vehicles', 'Computer, Automated Teller, and Office Machine Repairers', 'Signal and Track Switch Repairers']
+    official families: {'Installation, Maintenance & Repair': 44, 'Construction & Extraction': 10, 'Architecture & Engineering': 5}
+    high on: ['Installation', 'Repairing', 'Equipment Maintenance', 'Troubleshooting', 'Equipment Selection']
+[9] n=49 name='Food Science & Preparation'
+    occupations: ['Food Scientists and Technologists', 'Cooks, Short Order', 'Food Science Technicians', 'Butchers and Meat Cutters', 'Food Batchmakers', 'Cooks, Private Household', 'Buyers and Purchasing Agents, Farm Products', 'Food Cooking Machine Operators and Tenders']
+    official families: {'Food Preparation & Serving': 15, 'Production': 10, 'Life, Physical & Social Science': 6}
+    high on: ['Food Production', 'Production and Processing', 'Chemistry', 'Sales and Marketing', 'Foreign Language']
+[10] n=29 name='Energy & Technical Operations'
+    occupations: ['Nuclear Technicians', 'Nuclear Power Reactor Operators', 'Chemical Technicians', 'Nuclear Monitoring Technicians', 'Geothermal Production Managers', 'Nanotechnology Engineering Technologists and Technicians', 'Hydroelectric Production Managers', 'Non-Destructive Testing Specialists']
+    official families: {'Life, Physical & Social Science': 7, 'Management': 6, 'Production': 5}
+    high on: ['Chemistry', 'Physics', 'Quality Control Analysis', 'Mechanical', 'Operations Monitoring']
+[11] n=26 name='Therapy & Counseling'
+    occupations: ['Art Therapists', 'Marriage and Family Therapists', 'Music Therapists', 'School Psychologists', 'Substance Abuse and Behavioral Disorder Counselors', 'Mental Health and Substance Abuse Social Workers', 'Recreational Therapists', 'Rehabilitation Counselors']
+    official families: {'Community & Social Service': 12, 'Healthcare Practitioners': 7, 'Healthcare Support': 4}
+    high on: ['Therapy and Counseling', 'Psychology', 'Sociology and Anthropology', 'Social Perceptiveness', 'Philosophy and Theology']
+[12] n=21 name='Humanities & Cultural Studies'
+    occupations: ['Foreign Language and Literature Teachers, Postsecondary', 'History Teachers, Postsecondary', 'Anthropologists and Archeologists', 'Anthropology and Archeology Teachers, Postsecondary', 'Historians', 'Curators', 'Area, Ethnic, and Cultural Studies Teachers, Postsecondary', 'Art, Drama, and Music Teachers, Postsecondary']
+    official families: {'Education & Library': 16, 'Life, Physical & Social Science': 4, 'Community & Social Service': 1}
+    high on: ['History and Archeology', 'Philosophy and Theology', 'Sociology and Anthropology', 'Foreign Language', 'Fine Arts']
+[13] n=54 name='Management & Operations Leadership'
+    occupations: ['Chief Executives', 'Supply Chain Managers', 'First-Line Supervisors of Non-Retail Sales Workers', 'Lodging Managers', 'Spa Managers', 'Medical and Health Services Managers', 'Postmasters and Mail Superintendents', 'Purchasing Managers']
+    official families: {'Management': 30, 'Business & Financial Operations': 6, 'Office & Administrative Support': 4}
+    high on: ['Management of Personnel Resources', 'Management of Financial Resources', 'Management of Material Resources', 'Administration and Management', 'Time Management']
+[14] n=51 name='Medicine & Clinical Practice'
+    occupations: ['Pediatricians, General', 'Psychiatrists', 'Physician Assistants', 'General Internal Medicine Physicians', 'Naturopathic Physicians', 'Nurse Practitioners', 'Neurologists', 'Emergency Medicine Physicians']
+    official families: {'Healthcare Practitioners': 46, 'Life, Physical & Social Science': 2, 'Education & Library': 1}
+    high on: ['Medicine and Dentistry', 'Therapy and Counseling', 'Biology', 'Psychology', 'Social Perceptiveness']
+[15] n=33 name='Construction Trades'
+    occupations: ['Structural Iron and Steel Workers', 'Glaziers', 'Drywall and Ceiling Tile Installers', 'Roofers', 'Reinforcing Iron and Rebar Workers', 'Floor Layers, Except Carpet, Wood, and Hard Tiles', 'Plasterers and Stucco Masons', 'Tile and Stone Setters']
+    official families: {'Construction & Extraction': 31, 'Production': 2}
+    high on: ['Building and Construction', 'Design', 'Equipment Selection', 'Mechanical', 'Operation and Control']
+[16] n=30 name='Software, IT & Cybersecurity'
+    occupations: ['Software Developers', 'Computer Network Architects', 'Web Developers', 'Penetration Testers', 'Computer Systems Engineers/Architects', 'Computer Programmers', 'Software Quality Assurance Analysts and Testers', 'Computer Systems Analysts']
+    official families: {'Software & Web Development': 8, 'IT Infrastructure & Support': 7, 'Cybersecurity': 4}
+    high on: ['Programming', 'Technology Design', 'Computers and Electronics', 'Operations Analysis', 'Systems Analysis']
+[17] n=41 name='Arts, Design & Media'
+    occupations: ['Art Directors', 'Film and Video Editors', 'Graphic Designers', 'Broadcast Announcers and Radio Disc Jockeys', 'Actors', 'Special Effects Artists and Animators', 'Choreographers', 'Fine Artists, Including Painters, Sculptors, and Illustrators']
+    official families: {'Arts, Design, Media & Sports': 31, 'Personal Care & Service': 3, 'Production': 3}
+    high on: ['Fine Arts', 'Communications and Media', 'Sales and Marketing', 'History and Archeology', 'Design']
+[18] n=42 name='Clinical Lab & Diagnostics'
+    occupations: ['Cytotechnologists', 'Medical and Clinical Laboratory Technicians', 'Medical and Clinical Laboratory Technologists', 'Veterinary Assistants and Laboratory Animal Caretakers', 'Diagnostic Medical Sonographers', 'Ophthalmic Medical Technologists', 'Ophthalmic Medical Technicians', 'Cardiovascular Technologists and Technicians']
+    official families: {'Healthcare Practitioners': 26, 'Healthcare Support': 8, 'Management': 2}
+    high on: ['Medicine and Dentistry', 'Biology', 'Chemistry', 'Science', 'Customer and Personal Service']
+[19] n=38 name='Quantitative Analysis & Finance'
+    occupations: ['Economists', 'Financial Quantitative Analysts', 'Actuaries', 'Environmental Economists', 'Investment Fund Managers', 'Urban and Regional Planners', 'Transportation Planners', 'Business Intelligence Analysts']
+    official families: {'Life, Physical & Social Science': 11, 'Business & Financial Operations': 10, 'Data, Databases & Analytics': 7}
+    high on: ['Mathematics', 'Mathematics', 'Economics and Accounting', 'Programming', 'Systems Evaluation']
+[20] n=20 name='Public Safety & Security'
+    occupations: ['Public Safety Telecommunicators', 'Correctional Officers and Jailers', 'Security Guards', 'Customs and Border Protection Officers', "Police and Sheriff's Patrol Officers", 'First-Line Supervisors of Correctional Officers', 'Transit and Railroad Police', 'Fish and Game Wardens']
+    official families: {'Protective Service': 14, 'Transportation & Material Moving': 2, 'Office & Administrative Support': 1}
+    high on: ['Public Safety and Security', 'Law and Government', 'Foreign Language', 'Psychology', 'Telecommunications']
