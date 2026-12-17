@@ -83,9 +83,10 @@ Simple, testable rules (`profile.py`) read the facts the fit model compares:
 
 * **CV experience** = span of the date ranges in the CV ("2019 - present"), falling back to "N years".
 * **Job experience** = the smallest "N+ years ... experience" requirement (the minimum asked).
-* **Education** on a 0-5 scale (0 unknown, 2 high school, 3 bachelor's, 4 master's, 5 PhD).
+* **Education** on a 0-5 scale (0 unknown, 1 high school, 2 associate/certificate,
+  3 bachelor's, 4 master's, 5 doctorate).
   CVs take the highest level mentioned; jobs take the lowest acceptable level.
-* **Seniority** 0-4 (intern, junior, mid, senior, lead/executive) from the title, else from years."""),
+* **Seniority** 0-4 (intern, entry/junior, mid, senior/lead, manager/director) from the title, else from years."""),
     ("code", """from fitcheck import profile as prof
 cv = "Data Analyst, Acme (Jan 2019 - present). Intern, Beta (2018). M.Sc. in Statistics; B.Sc. in Mathematics."
 job = "Senior Data Scientist. 5+ years of experience required (3+ years with a PhD). Bachelor's degree or higher."
@@ -124,9 +125,11 @@ NOTEBOOKS["02_career_map"] = [
 **Question:** which groups of occupations need similar skills, and where does a user sit among them?
 
 **Why unsupervised:** there is no "correct" grouping of careers to learn from. O\\*NET's official
-families group jobs by *industry and organisation* (a hospital cook and a hospital nurse share a
-sector), not by the *skills* they need. We want groups that come from the skill ratings themselves,
-so we cluster.
+families are an administrative classification by *type of work performed* (the first two digits of the
+occupation code). They are not built from the skill ratings, so jobs in one family can need quite
+different skills and jobs in different families can need similar ones. We want groups that come from
+the skill ratings themselves, so we cluster. The official families are only used afterwards, as an
+outside reference to compare with (ARI in 2.3), never for training.
 
 **Data:** 910 occupations x 68 ratings (35 skills + 33 knowledge areas, importance 1-5)."""),
     ("code", SETUP),
@@ -183,7 +186,7 @@ pd.DataFrame({
     ("md", """* **ARI** (adjusted Rand index) measures agreement between two groupings: 0 = chance, 1 = identical.
   The GMM agrees more with the official families (0.39 vs 0.28) while still being a *different*,
   skill-based grouping (we do not want 1.0, or we could just use the official families).
-* **Silhouette** is low for both (below 0.25 at every K for K-means, see below): careers do not form
+* **Silhouette** is low for both (0.10 and 0.14; for K-means it never exceeds 0.25 at any K, see below): careers do not form
   well-separated islands; they blend into each other. That is exactly why a **soft** model is the right
   choice: a GMM gives each occupation (and each user) a *probability* for every family instead of
   forcing a single hard label."""),
@@ -240,8 +243,8 @@ NOTEBOOKS["03_job_classifier"] = [
 
 **Question:** given the text of a job post (or a CV), which of the 25 job families is it?
 
-**Why supervised:** here the categories are fixed in advance (O\\*NET's 21 major groups, with
-Computer & Mathematical split into 5 tech families) and we have labelled examples (posts whose title
+**Why supervised:** here the categories are fixed in advance (O\\*NET's 22 rated major groups, with
+Computer & Mathematical split into 4 tech families: 21 + 4 = 25) and we have labelled examples (posts whose title
 matches an O\\*NET title), so we learn a mapping text -> family.
 
 The predicted family is used in two places: as a feature of the fit model (*does the CV look like the
@@ -260,7 +263,8 @@ requirements* - which is also all it has when it reads a CV.
 
 Each post becomes a vector with one entry per word or word pair (unigrams + bigrams):
 
-**tf-idf(term, post) = (1 + log tf) x log(N / df)**, then each vector is scaled to length 1.
+**tf-idf(term, post) = (1 + ln tf) x (ln((1 + N) / (1 + df)) + 1)**, then each vector is scaled to
+length 1. (This is scikit-learn's smoothed form of the textbook tf x log(N / df).)
 
 * `tf` = how often the term appears in this post (log-damped so 20 mentions are not 20x one mention)
 * `df` = how many posts contain the term; common words ("experience", "team") get a small weight
@@ -271,7 +275,10 @@ Each post becomes a vector with one entry per word or word pair (unigrams + bigr
 For each family (one-vs-rest) a linear SVM finds the hyperplane **w . x + b = 0** that separates
 that family's posts from the rest with the **largest margin**, minimising
 
-**||w||^2 / 2 + C x sum of hinge losses max(0, 1 - y (w . x + b))**
+**||w||^2 / 2 + C x sum of squared hinge losses max(0, 1 - y (w . x + b))^2**
+
+with y = +1 for the family and -1 for the rest. A post on the correct side and outside the margin
+costs nothing. (Squared hinge is `LinearSVC`'s default; the classic SVM uses the unsquared hinge.)
 
 `C` trades a wide margin (small C, more regularisation) against fitting every training post (large C).
 The predicted family is the one with the largest score w . x + b. With 200k sparse features, classes
@@ -288,11 +295,14 @@ for fam, w in zip(pipe.classes_, pipe.named_steps["svm"].coef_):
 
 1. **Title-grouped 5-fold CV**: all posts with the same core title go to the same fold, so every test
    post has a title the model never saw. (A random split would let "Registered Nurse" posts appear in
-   both train and test, which is far easier.) C was tuned over {0.1, 0.3, 1.0}."""),
+   both train and test, which is far easier.) C was tuned over {0.1, 0.3, 1.0}.
+   The best value is the edge of that grid, so larger values were checked afterwards."""),
     ("code", """m = metrics("job_classifier")
 print(f"labelled posts {m['labelled_posts']:,} with {m['distinct_core_titles']:,} distinct titles")
 print(pd.DataFrame(m["C_grid"]).T.round(3))
-print(f"\\nchosen C = {m['best_C']}: macro-F1 {m['grouped_cv_macro_f1']:.3f}, accuracy {m['grouped_cv_accuracy']:.3f}")"""),
+print(f"\\nchosen C = {m['best_C']}: macro-F1 {m['grouped_cv_macro_f1']:.3f}, accuracy {m['grouped_cv_accuracy']:.3f}")
+print("\\nfollow-up with larger C (scripts/check_svm_c.py): the score falls, so C = 1.0 is the peak")
+print(pd.read_csv(paths.REPORTS / "job_classifier_c_check.csv").to_string(index=False))"""),
     ("code", """f1 = pd.Series(m["per_family_f1"]).sort_values()
 fig, ax = plt.subplots(figsize=(7, 6.5))
 ax.barh(f1.index, f1.values, color=viz.SERIES[0], height=0.65)
@@ -361,7 +371,7 @@ rate.index = ["6+ yrs over", "3-6 over", "1-3 over", "about equal", "1-2 short",
 rate.round(3)"""),
     ("md", """## 4.2 Grouped validation and the shortcut check (D16)
 
-Each CV appears in ~12 pairs and each job in ~16. We evaluate with three grouped schemes:
+On average each CV appears in 12 pairs and each job in 23. We evaluate with three grouped schemes:
 * **CV-grouped**: test CVs never seen in training
 * **job-grouped**: test jobs never seen in training
 * **CV+job disjoint**: both new (the real situation in the app: a new user and live posts)
@@ -443,6 +453,22 @@ e = fc.explain(cv, job)
 print(f"P(Good Fit) = {e['probability']:.2f}; missing skills: {e['missing_skills']}")
 pd.DataFrame(e["contributions"])[["label", "value", "contribution"]].round(3)"""),
     ("code", """print(fc.what_if(cv, job, add_skills=["Apache Airflow", "Apache Spark"]))"""),
+    ("md", """**Why does the score not move?** Before scoring, every input is clipped to the 1st-99th percentile of the
+training pairs (`matcher._logit_parts`), because a logistic regression extrapolates in a straight line and a
+very short CV could otherwise get an extreme score. This CV is so short and so close to the post that its
+wording overlap and career overlap are already above those caps, so more skills cannot raise them:"""),
+    ("code", """after = fc.with_changes(cv, add_skills=["Apache Airflow", "Apache Spark"])
+cols = ["text_similarity", "career_family_overlap"]
+pd.DataFrame({"before": fc.features(cv, [job]).iloc[0][cols], "after": fc.features(after, [job]).iloc[0][cols],
+              "cap": pd.Series(fc.fit_model["feature_max"])[cols]}).round(3)"""),
+    ("md", """With a longer post that the CV matches less closely, the same kind of change does raise the score:"""),
+    ("code", """job2 = fc.parse_job("Machine Learning Engineer", "We are looking for an engineer to take models into production. You will work with "
+    "data scientists and product managers, design features, train and evaluate models, and own services on our platform. "
+    "You have 2+ years of experience, a bachelor's degree and strong Python. Experience with Kubernetes, MLflow, Terraform "
+    "and Kafka is required. We offer flexible hours, a training budget and a friendly international team.")
+cv2 = fc.parse_cv("Data analyst with a B.Sc. in Statistics. Analyst at a retail company (2023 - 2026): built weekly sales reports, "
+    "cleaned customer data, ran surveys and presented the results to store managers. Skills: Python, SQL, Excel, Tableau.")
+print(fc.what_if(cv2, job2, add_skills=["Kubernetes", "MLflow", "Terraform"]))"""),
 ]
 
 

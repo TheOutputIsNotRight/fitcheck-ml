@@ -2,7 +2,7 @@
 
 Target (D11): Good Fit (1) vs Potential/No Fit (0). Extra: all 3 classes.
 
-Validation (D16), two schemes, both grouped so no CV text leaks:
+Validation (D16), three grouped schemes:
 - "cv-grouped": 5-fold GroupKFold by CV. Test CVs are never seen in training.
 - "job-grouped": 5-fold GroupKFold by job. Test jobs are never seen in training.
 - "cv+job disjoint": CVs AND jobs are each split into 5 folds; fold k tests
@@ -19,8 +19,9 @@ variance (some jobs are labelled Good Fit far more often). A model that
 memorises the job (job-text TF-IDF) looks strong on cv-grouped folds but
 collapses on job-grouped folds, which is why the report quotes the grouped
 schemes and keeps the 7 interpretable features.
-Feature pruning (D13): drop-one-feature ablation on PR-AUC over all 7
-candidates; skill_coverage was pruned (see fit_features.MODEL_FEATURES).
+Feature pruning (D13): drop-one-feature ablation on PR-AUC over all 9
+candidates; skill_coverage and education_shortfall were pruned (see
+fit_features.MODEL_FEATURES).
 From-scratch check (D15): the NumPy logistic regression must give the same
 coefficients and predictions as scikit-learn.
 
@@ -192,9 +193,9 @@ def main() -> None:
     print("  ", shortcut)
 
     print("3. Drop-one-feature ablation (cv-grouped PR-AUC) ...")
-    # Run on ALL 7 candidate features, to show the evidence for pruning.
-    p7, _, m7 = cross_validate(X, y, pairs, featurizer, "cv-grouped", C, ALL_FEATURES)
-    full = average_precision_score(y[m7], p7[m7])
+    # Run on ALL 9 candidate features, to show the evidence for pruning.
+    p_all, _, m_all = cross_validate(X, y, pairs, featurizer, "cv-grouped", C, ALL_FEATURES)
+    full = average_precision_score(y[m_all], p_all[m_all])
     ablation = {}
     for f in ALL_FEATURES:
         cols = [c for c in ALL_FEATURES if c != f]

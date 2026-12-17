@@ -4,7 +4,7 @@ Task: given a job post's text, predict which of the 25 job families it
 belongs to.
 
 Why a linear SVM:
-- TF-IDF turns each post into ~100k sparse word/word-pair features. In such
+- TF-IDF turns each post into up to 200k sparse word/word-pair features. In such
   high-dimensional sparse spaces the classes are usually close to linearly
   separable, and a linear SVM (maximum-margin hyperplane) is the standard
   strong baseline for text classification.
