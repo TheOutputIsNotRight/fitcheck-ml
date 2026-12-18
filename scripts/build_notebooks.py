@@ -24,6 +24,8 @@ import numpy as np, pandas as pd, joblib
 import matplotlib.pyplot as plt
 from IPython.display import Image, display
 from fitcheck import paths, viz
+%matplotlib inline
+import logging; logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 warnings.filterwarnings("ignore")
 viz.apply_style()
 pd.set_option("display.max_colwidth", 80)
@@ -469,6 +471,458 @@ pd.DataFrame({"before": fc.features(cv, [job]).iloc[0][cols], "after": fc.featur
 cv2 = fc.parse_cv("Data analyst with a B.Sc. in Statistics. Analyst at a retail company (2023 - 2026): built weekly sales reports, "
     "cleaned customer data, ran surveys and presented the results to store managers. Skills: Python, SQL, Excel, Tableau.")
 print(fc.what_if(cv2, job2, add_skills=["Kubernetes", "MLflow", "Terraform"]))"""),
+]
+
+# --------------------------------------------------------------------------
+# The discussion notebook: the whole project in one place, for the defence.
+NOTEBOOKS["00_project_walkthrough"] = [
+    ("md", """# FitCheck: the whole project in one notebook
+
+**Skill-Based Career Mapping and CV-to-Job Fit Prediction**
+
+This is the notebook we use to present and discuss the project. It tells the story from start to end:
+the problem, the data, the three models, how they connect, how we tested them, and a live demo.
+The four numbered notebooks (01-04) go deeper into each part.
+
+**How to run it:** open it with the project's environment (`.venv`) and choose *Run All*. It takes about a
+minute. Nothing is retrained: the cells load the models and reports saved by the training scripts. The
+small drawings marked **toy example** use made-up 2-D points to show how an algorithm works; every
+other number comes from our real data.
+
+| Part | What it shows |
+|---|---|
+| 1 | The problem, what FitCheck does, and how the project meets the requirements |
+| 2 | The system diagram: data, three models, website |
+| 3 | The data |
+| 4 | Turning text into numbers (skills and TF-IDF) |
+| 5 | Model 1: Gaussian mixture model career map, with K-means as the comparison |
+| 6 | Model 2: linear support vector machine job-family classifier |
+| 7 | Model 3: logistic regression fit score, plus our from-scratch version |
+| 8 | Live demo: one CV through the whole system |
+| 9 | Results summary, limits and next steps |
+| 10 | Try it yourself |"""),
+    ("code", SETUP + """
+from matplotlib.patches import FancyBboxPatch, Ellipse
+from fitcheck.matcher import FitCheck, FEATURE_LABELS
+fc = FitCheck.load()                      # loads all three saved models
+cm = fc.career_map
+M = {name: metrics(name) for name in ["career_map", "job_classifier", "fit_model"]}
+print("models loaded:", type(cm.gmm).__name__, "|", type(fc.job_classifier.named_steps["svm"]).__name__, "|",
+      type(fc.fit_model["model"].named_steps["logisticregression"]).__name__)"""),
+
+    # ------------------------------------------------------------------ 1
+    ("md", """## 1. The problem and what FitCheck does
+
+Students and job seekers have two questions:
+1. **Where do I fit?** Which kinds of careers match the skills I already have?
+2. **Should I apply?** How well does my CV fit this particular job, why, and what should I learn next?
+
+FitCheck answers both. A user uploads a CV (and can answer a 12-question quiz). The website then:
+* places them on a **career map** of 21 skill-based career families (model 1),
+* sorts live job posts into **25 job families** (model 2),
+* gives each post a **fit probability** with a breakdown of *why*, plus a what-if tool and a learning plan (model 3).
+
+### How the project meets the course requirements
+
+| Requirement | Where it is met |
+|---|---|
+| At least two of: linear regression, logistic regression, K-means, GMM, SVM | We use **four**: GMM (main clustering model), K-means (its baseline), linear SVM, logistic regression |
+| Justify each choice (supervised or unsupervised, why this algorithm) | Parts 5, 6, 7 each start with *why* |
+| Sample sizes, features and labels stated | Part 3 and the start of each model part |
+| Hyperparameters chosen with evidence | GMM K and covariance by BIC; SVM C and logistic regression C by grouped cross-validation |
+| Results analysed honestly against baselines | Part 7.3 (shortcut check) and part 9 |
+| Working code | Package `src/fitcheck`, 37 tests, live website |"""),
+
+    # ------------------------------------------------------------------ 2
+    ("md", """## 2. The system at a glance
+
+Three public datasets feed three models. Two of the models also feed the third: the logistic regression
+uses the GMM's career families and the SVM's job families as features."""),
+    ("code", """def box(ax, x, y, w, h, title, sub, color):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                fc=color + "22", ec=color, lw=1.5))
+    ax.text(x + w / 2, y + h * 0.64, title, ha="center", va="center", fontsize=9.5, weight="semibold", color=viz.INK)
+    ax.text(x + w / 2, y + h * 0.28, sub, ha="center", va="center", fontsize=7.5, color=viz.INK_2)
+
+def arrow(ax, a, b, label=None, rad=0.0):
+    ax.annotate("", xy=b, xytext=a, arrowprops=dict(arrowstyle="-|>", color=viz.INK_2, lw=1.1,
+                                                    connectionstyle=f"arc3,rad={rad}", shrinkA=2, shrinkB=2))
+    if label:
+        ax.text((a[0] + b[0]) / 2 + 0.1, (a[1] + b[1]) / 2, label, fontsize=7, color=viz.INK_2, va="center")
+
+fig, ax = plt.subplots(figsize=(11, 5.6)); ax.set_xlim(0, 11); ax.set_ylim(0, 6.2); ax.axis("off")
+D, Mo, A = viz.MUTED, viz.SERIES[0], viz.SERIES[2]
+ax.text(0.2, 5.95, "DATA", fontsize=9, weight="semibold", color=viz.INK_2)
+ax.text(4.0, 5.95, "MODELS", fontsize=9, weight="semibold", color=viz.INK_2)
+ax.text(8.0, 5.95, "WEBSITE", fontsize=9, weight="semibold", color=viz.INK_2)
+box(ax, 0.2, 4.4, 2.9, 1.1, "O*NET occupations", "910 jobs x 68 skill ratings", D)
+box(ax, 0.2, 2.6, 2.9, 1.1, "CV-job fit pairs", "8,000 pairs, labelled", D)
+box(ax, 0.2, 0.8, 2.9, 1.1, "LinkedIn job posts", "41,038 labelled of 110,989", D)
+box(ax, 4.0, 4.4, 3.0, 1.1, "1. Gaussian mixture", "unsupervised, 21 families", Mo)
+box(ax, 4.0, 2.6, 3.0, 1.1, "3. Logistic regression", "supervised, P(Good Fit)", Mo)
+box(ax, 4.0, 0.8, 3.0, 1.1, "2. Linear SVM", "supervised, 25 job families", Mo)
+box(ax, 8.0, 4.4, 2.8, 1.1, "Career map + quiz", "where do I fit?", A)
+box(ax, 8.0, 2.6, 2.8, 1.1, "Fit score + why", "what-if, learning plan", A)
+box(ax, 8.0, 0.8, 2.8, 1.1, "Job families", "group the live posts", A)
+for y in (4.95, 3.15, 1.35):
+    arrow(ax, (3.1, y), (4.0, y)); arrow(ax, (7.0, y), (8.0, y))
+arrow(ax, (5.5, 4.4), (5.5, 3.7), "feature: career-family overlap")
+arrow(ax, (5.5, 1.9), (5.5, 2.6), "feature: same job family")
+ax.text(5.5, 0.3, "Skill extraction (dictionary of 370 skills) and TF-IDF turn every CV and post into numbers first",
+        ha="center", fontsize=8, color=viz.INK_2, style="italic")
+ax.set_title("FitCheck: data -> models -> website"); plt.show()"""),
+
+    # ------------------------------------------------------------------ 3
+    ("md", """## 3. The data
+
+| Dataset | Used for | Size | Labels? |
+|---|---|---|---|
+| **O\\*NET 31.0** (US Department of Labor) | Career map (GMM) | 910 occupations x 68 ratings (35 skills + 33 knowledge areas, 1-5) | No labels used for training; official families only for comparison |
+| **LinkedIn job postings 2023-24** (Kaggle) | Job-family classifier (SVM) | 123,849 posts, 110,989 after removing duplicates; 41,038 get a label | Label made automatically: the post title matches an O\\*NET title |
+| **Resume-job fit pairs** (Hugging Face) | Fit model (logistic regression) | 8,000 pairs from 643 CVs and 351 jobs | No / Potential / Good Fit; we predict Good Fit vs not (25% Good Fit) |"""),
+    ("code", """occ = pd.read_parquet(paths.PROCESSED / "occupations.parquet")
+posts = pd.read_parquet(paths.PROCESSED / "postings.parquet", columns=["title", "text", "family"])
+pairs = pd.read_parquet(paths.PROCESSED / "fit_pairs.parquet")
+print(f"occupations: {len(occ)} | posts: {len(posts):,} ({posts.family.notna().sum():,} labelled) | fit pairs: {len(pairs):,}")
+
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.6), gridspec_kw={"width_ratios": [2.2, 1]})
+fam = posts.family.value_counts().head(12)[::-1]
+a1.barh(fam.index, fam.values, color=viz.SERIES[0], height=0.65); a1.grid(axis="y", visible=False)
+a1.set_title("Labelled posts: the 12 largest of 25 job families"); a1.set_xlabel("posts")
+lab = pairs.label.value_counts().reindex(["No Fit", "Potential Fit", "Good Fit"])
+bars = a2.bar(lab.index, lab.values, color=[viz.MUTED, viz.MUTED, viz.SERIES[0]], width=0.6)
+a2.bar_label(bars, [f"{v / len(pairs):.0%}" for v in lab.values], fontsize=8, color=viz.INK_2)
+a2.set_title("Fit pair labels"); a2.grid(axis="x", visible=False); plt.tight_layout(); plt.show()"""),
+    ("md", """Two things in these charts shape the whole project:
+* The job families are **imbalanced**, so the SVM uses balanced class weights and is scored with
+  **macro-F1** (every family counts equally).
+* Only **25%** of pairs are Good Fit, so for the fit model accuracy is misleading (always saying "no" is
+  75% accurate). We use **PR-AUC**, where random guessing scores 0.25."""),
+
+    # ------------------------------------------------------------------ 4
+    ("md", """## 4. Turning text into numbers
+
+A model only understands numbers. We use two ways to turn a CV or a job post into numbers.
+
+**Skill extraction:** a dictionary of 370 skills with their other spellings ("ML" -> Machine learning).
+We look for the longest match first, and words that are also ordinary words (Go, R, Swift) only count when
+they are written like a skill."""),
+    ("code", """from fitcheck.skills import get_matcher
+sm = get_matcher()
+for text in ["Built REST APIs in Python (FastAPI) and Go; deployed with Docker on AWS.", "Let's go to the office."]:
+    print(f"{text!r:75} -> {sorted(sm.extract(text))}")"""),
+    ("md", """**TF-IDF (term frequency x inverse document frequency):** one number per word. A word scores high in
+a text when it appears often there (term frequency) but is rare across all texts (inverse document
+frequency). Common words such as "experience" get almost no weight. Below, three tiny texts:"""),
+    ("code", """from sklearn.feature_extraction.text import TfidfVectorizer
+docs = ["python developer building data pipelines", "registered nurse caring for patients", "python data analyst for patients data"]
+tv = TfidfVectorizer().fit(docs)
+pd.DataFrame(tv.transform(docs).toarray(), columns=tv.get_feature_names_out(), index=["text 1", "text 2", "text 3"]).round(2)"""),
+    ("md", """"data" and "python" appear in two texts, so they get less weight than words found in only one. The SVM
+reads TF-IDF vectors of job posts, and the fit model compares the TF-IDF vectors of a CV and a post
+(cosine similarity = how much their words overlap)."""),
+
+    # ------------------------------------------------------------------ 5
+    ("md", """## 5. Model 1: career map with a Gaussian mixture model (GMM)
+
+**Question:** which groups of occupations need similar skills, and where does a user sit among them?
+
+**Why unsupervised:** there is no "correct" grouping of careers to learn from. The official O\\*NET families
+group jobs by type of work, not by the skills they need. So we let the groups come from the 68 skill
+ratings themselves, and use the official families only afterwards, for comparison.
+
+**Why a GMM and not only K-means:** careers blend into each other. K-means gives each point exactly one
+group (hard). A GMM gives each point a **probability for every group** (soft), so we can say
+"60% Software, 40% Data analysis". K-means is our comparison model.
+
+### 5.1 How it works (toy example)
+
+A GMM assumes the data come from K overlapping bell-shaped clouds (Gaussians). It is trained with the
+**EM algorithm**, repeated until nothing changes:
+* **E-step:** for every point, compute the probability that each cloud produced it.
+* **M-step:** move each cloud's centre, shape and size to fit the points, weighted by those probabilities.
+
+Below: the same made-up points grouped by K-means (left) and by a GMM (right). In the GMM the pale points
+are the uncertain ones between two clouds; K-means cannot express that."""),
+    ("code", """from sklearn.datasets import make_blobs
+from sklearn.mixture import GaussianMixture
+from sklearn.cluster import KMeans
+Xt, _ = make_blobs(400, centers=[[0, 0], [3, 1.2], [1.2, 3]], cluster_std=[0.8, 0.9, 0.7], random_state=4)
+Xt = Xt @ np.array([[1.0, 0.35], [0.0, 0.8]])                      # stretch the clouds
+km = KMeans(3, n_init=10, random_state=0).fit(Xt)
+gm = GaussianMixture(3, covariance_type="tied", random_state=0).fit(Xt)
+P = gm.predict_proba(Xt)
+cols = np.array(viz.SERIES[:3])
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.4), sharex=True, sharey=True)
+a1.scatter(*Xt.T, c=cols[km.labels_], s=12, edgecolors="white", linewidths=0.3)
+a1.scatter(*km.cluster_centers_.T, marker="X", s=120, c=viz.INK); a1.set_title("K-means: one hard label per point")
+a2.scatter(*Xt.T, c=cols[P.argmax(1)], s=12, alpha=np.clip((P.max(1) - 0.34) / 0.66, 0.12, 1), edgecolors="none")
+vals, vecs = np.linalg.eigh(gm.covariances_)                     # tied: one shared shape
+for mu in gm.means_:
+    for n_sd in (1, 2):
+        a2.add_patch(Ellipse(mu, *(2 * n_sd * np.sqrt(vals[::-1])), angle=np.degrees(np.arctan2(*vecs[:, 1][::-1])),
+                             fill=False, ec=viz.INK_2, lw=0.8, ls="-" if n_sd == 1 else ":"))
+a2.set_title("GMM: probabilities (pale = uncertain)")
+for a in (a1, a2): a.set_xticks([]); a.set_yticks([])
+fig.suptitle("Toy example (made-up 2-D points)", x=0.01, ha="left", fontsize=9, color=viz.INK_2); plt.show()
+print(f"points the GMM is less than 80% sure about: {(P.max(1) < 0.8).mean():.0%}")"""),
+    ("md", """### 5.2 Our real model
+
+Steps: **standardise** the 68 ratings (mean 0, spread 1) -> **PCA** to 16 dimensions (keeps 86% of the
+information and removes the strong overlap between ratings) -> **GMM**.
+
+**Choosing K (number of families) and the covariance type with BIC (Bayesian information criterion):**
+BIC = how badly the model fits + a penalty for every extra parameter. Lower is better. We tried 4
+covariance types x K = 2 to 40 x 3 random starts, and took the smallest K within one standard deviation of
+the best. Result: **tied covariance, K = 21** (all clouds share one shape: 492 parameters instead of 3,212
+for full covariance, with only 910 occupations)."""),
+    ("code", "display(Image(paths.FIGURES / \"career_map_bic.png\"))"),
+    ("code", """c = M["career_map"]
+pd.DataFrame({"GMM (tied, K=21)": [c["gmm_ari_vs_official_families"], c["gmm_silhouette"]],
+              "K-means (K=21)": [c["kmeans_ari_vs_official_families"], c["kmeans_silhouette"]]},
+             index=["ARI vs official O*NET families (0 = chance, 1 = same)", "silhouette (-1 to 1, higher = more separated)"]).round(3)"""),
+    ("md", """* The GMM agrees more with the official families (ARI 0.39 vs 0.28) while still being its own,
+  skill-based grouping.
+* Both silhouettes are low: careers are not separate islands. This supports the soft GMM: 9.5% of
+  occupations get less than 80% membership in their top family."""),
+    ("code", "display(Image(paths.FIGURES / \"career_map.png\"))"),
+    ("md", """The map is drawn with t-SNE, a method that keeps similar occupations close on a 2-D page. It is only
+for drawing; the GMM itself works in the 16-D space."""),
+
+    # ------------------------------------------------------------------ 6
+    ("md", """## 6. Model 2: job-family classifier with a linear support vector machine (SVM)
+
+**Question:** given the text of a job post (or a CV), which of 25 job families is it?
+
+**Why supervised:** the 25 families are fixed in advance and we have labelled examples: posts whose title
+matches an O\\*NET job title. The title is then **removed from the text**, so the model must learn from
+the duties, not re-learn our title rule.
+
+**Why a linear SVM:** text as TF-IDF has 200,000 dimensions, where classes are nearly separable by
+straight lines (hyperplanes). A linear SVM finds the line with the **widest margin**, which generalises
+well and trains in seconds. With 25 families it trains one SVM per family (one-vs-rest) and picks the
+family with the highest score.
+
+### 6.1 How it works (toy example)"""),
+    ("code", """from sklearn.svm import SVC
+Xs, ys = make_blobs(80, centers=[[0, 0], [3.2, 2.6]], cluster_std=0.75, random_state=1)
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharex=True, sharey=True)
+for ax, C in zip(axes, [100, 0.05]):
+    s = SVC(kernel="linear", C=C).fit(Xs, ys)
+    w, b = s.coef_[0], s.intercept_[0]
+    xx = np.linspace(Xs[:, 0].min() - 1, Xs[:, 0].max() + 1, 50)
+    for off, ls in [(0, "-"), (1, "--"), (-1, "--")]:
+        ax.plot(xx, -(w[0] * xx + b - off) / w[1], color=viz.INK_2, ls=ls, lw=1.2 if off == 0 else 0.9)
+    ax.scatter(*Xs.T, c=np.array(viz.SERIES[:2])[ys], s=16, edgecolors="white", linewidths=0.3)
+    ax.scatter(*s.support_vectors_.T, s=90, facecolors="none", edgecolors=viz.INK, linewidths=1)
+    ax.set_ylim(Xs[:, 1].min() - 1, Xs[:, 1].max() + 1); ax.set_xticks([]); ax.set_yticks([])
+    ax.set_title(f"C = {C}: margin width {2 / np.linalg.norm(w):.2f}, {len(s.support_vectors_)} support vectors")
+fig.suptitle("Toy example: solid line = decision boundary, dashed = margin, circled = support vectors",
+             x=0.01, ha="left", fontsize=9, color=viz.INK_2); plt.show()"""),
+    ("md", """`C` sets the trade-off: a large C punishes every mistake (narrow margin, fits the training data
+closely), a small C allows some points inside the margin for a wider, simpler boundary. We chose C with
+cross-validation.
+
+### 6.2 Our real model: results
+
+Testing is **title-grouped 5-fold cross-validation**: all posts with the same title are in the same fold,
+so every test post has a title the model never saw."""),
+    ("code", """j = M["job_classifier"]
+grid = {**{float(k): v["macro_f1"] for k, v in j["C_grid"].items()},
+        **dict(zip(*pd.read_csv(paths.REPORTS / "job_classifier_c_check.csv")[["C", "macro_f1"]].T.values))}
+grid = pd.Series(grid).sort_index()
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.4), gridspec_kw={"width_ratios": [1, 1.4]})
+a1.plot(grid.index, grid.values, marker="o", color=viz.SERIES[0]); a1.set_xscale("log")
+a1.annotate(f"C = 1.0 chosen ({grid[1.0]:.3f})", (1.0, grid[1.0]), xytext=(0, -34), textcoords="offset points", ha="center", fontsize=8, color=viz.INK_2)
+a1.set_xlabel("C (log scale)"); a1.set_ylabel("macro-F1"); a1.set_title("Choosing C")
+f1 = pd.Series(j["per_family_f1"]).sort_values()
+show = pd.concat([f1.head(4), f1.tail(4)])
+a2.barh(show.index, show.values, color=[viz.SERIES[1]] * 4 + [viz.SERIES[0]] * 4, height=0.6)
+a2.set_xlim(0, 1); a2.grid(axis="y", visible=False); a2.set_title("Weakest 4 and strongest 4 families (F1)")
+plt.tight_layout(); plt.show()
+print(f"macro-F1 {j['grouped_cv_macro_f1']:.3f} | accuracy {j['grouped_cv_accuracy']:.3f} | "
+      f"LinkedIn check on {j['linkedin_check_posts']:,} unlabelled posts: {j['linkedin_consistency']:.0%} "
+      f"vs {j['linkedin_baseline_consistency']:.0%} for always guessing one family")"""),
+    ("md", """The weak families are rare (Farming) or overlap with others (Construction vs Installation & Repair).
+The **LinkedIn check** uses posts our rule could not label and the job functions employers chose on
+LinkedIn, a source the model never saw. The model is consistent with them twice as often as the baseline.
+
+Try it: the SVM reads any text and names a family."""),
+    ("code", """for text in ["We need someone to prepare tax returns, reconcile accounts and close the books each month.",
+             "Care for patients after surgery, give medication and keep medical records.",
+             "Design and build React front ends and REST APIs; write unit tests and review code."]:
+    print(f"{fc.job_family(text):32} <- {text}")"""),
+
+    # ------------------------------------------------------------------ 7
+    ("md", """## 7. Model 3: fit score with logistic regression
+
+**Question:** what is the probability that this CV is a *Good Fit* for this job?
+
+**Why supervised:** we have 8,000 labelled CV-job pairs. **Why logistic regression:** the answer is yes/no
+(Good Fit or not), we want a **probability** to sort jobs, and we must explain each score. Logistic
+regression adds up weighted features, so each feature's share of the score can be shown.
+
+**The formula:** P(Good Fit) = sigmoid(w1 x1 + ... + w7 x7 + b), where sigmoid(t) = 1 / (1 + e^-t) squeezes any
+number into 0..1. Training finds the weights w that make the labels most likely (minimum log-loss), with an
+L2 penalty controlled by C = 10."""),
+    ("code", """t = np.linspace(-6, 6, 300)
+thr = fc.fit_model["threshold"]
+fig, ax = plt.subplots(figsize=(7.5, 3.3))
+ax.plot(t, 1 / (1 + np.exp(-t)), color=viz.SERIES[0])
+ax.axhline(thr, color=viz.SERIES[1], ls="--", lw=1)
+ax.annotate(f"decision threshold {thr:.3f}: above it we say Good Fit", (-6, thr), xytext=(0, 5), textcoords="offset points", fontsize=8, color=viz.INK_2)
+ax.set_xlabel("weighted sum of features (log-odds)"); ax.set_ylabel("P(Good Fit)"); ax.set_title("The sigmoid turns a score into a probability")
+plt.show()"""),
+    ("md", """The threshold is 0.204 rather than 0.5 because only 25% of pairs are Good Fit; it was picked to give the
+best F1 on the training data.
+
+### 7.1 The features, and how the three models connect
+
+| Feature | Where it comes from |
+|---|---|
+| Wording overlap | TF-IDF cosine similarity of CV and post |
+| Years missing / overqualified by experience | rules that read years from the text, split into two one-sided features |
+| Overqualified by education | rules that read the degree level |
+| Seniority gap | rules that read the job title |
+| **Same job family** | **the SVM** labels both the CV and the job; 1 if they match |
+| **Career-map overlap** | **the GMM**: how much the CV's and the job's family probabilities overlap |
+
+Two more candidates (skill coverage, education missing) were dropped: removing them cost nothing and
+their weights took the wrong sign."""),
+    ("code", """coef = pd.Series(M["fit_model"]["coefficients"]).rename(index=FEATURE_LABELS).sort_values()
+fig, ax = plt.subplots(figsize=(7.5, 3.4))
+ax.barh(coef.index, coef.values, color=[viz.SERIES[1] if v < 0 else viz.SERIES[0] for v in coef.values], height=0.6)
+ax.axvline(0, color=viz.INK_2, lw=0.8); ax.grid(axis="y", visible=False)
+ax.set_xlabel("weight per one standard deviation (orange lowers the fit, blue raises it)"); ax.set_title("What the fit model learned")
+plt.show()"""),
+    ("md", """### 7.2 Our own logistic regression from scratch
+
+To show we understand the algorithm, `logreg_scratch.py` trains it with plain NumPy gradient descent:
+p = sigmoid(Xw + b); gradient = X^T (p - y) + w / C; w <- w - learning rate x gradient; repeat.
+The loss is convex (one lowest point), so it must reach the same weights as scikit-learn:"""),
+    ("code", """from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from fitcheck.fit_features import MODEL_FEATURES
+from fitcheck.logreg_scratch import ScratchLogisticRegression
+F = pd.read_parquet(paths.PROCESSED / "fit_features.parquet")
+Z, y = StandardScaler().fit_transform(F[MODEL_FEATURES]), F["label_binary"].to_numpy()
+ours = ScratchLogisticRegression(C=M["fit_model"]["C"]).fit(Z, y)
+ref = LogisticRegression(C=M["fit_model"]["C"], max_iter=5000).fit(Z, y)
+print(pd.DataFrame({"from scratch": ours.coef_, "scikit-learn": ref.coef_[0]}, index=MODEL_FEATURES).round(4))
+print("largest weight difference:", f"{np.abs(ours.coef_ - ref.coef_[0]).max():.1e}", "| gradient-descent steps:", ours.n_iter_)"""),
+    ("md", """### 7.3 Honest testing: the shortcut check
+
+Each CV appears in about 12 pairs and each job in about 23, so a random split would put the same CV or job
+in both training and testing. We test three ways: **new CVs**, **new jobs**, and **both new** (the real
+situation on the website). The baseline ranks pairs by skill coverage alone."""),
+    ("code", """ev = pd.DataFrame(M["fit_model"]["evaluation"]).T
+x = np.arange(len(ev)); wbar = 0.36
+fig, ax = plt.subplots(figsize=(8, 3.6))
+b1 = ax.bar(x - wbar / 2 - 0.01, ev["pr_auc"], wbar, color=viz.SERIES[0], label="logistic regression")
+b2 = ax.bar(x + wbar / 2 + 0.01, ev["baseline_skill_coverage_pr_auc"], wbar, color=viz.MUTED, label="baseline: skill coverage")
+ax.axhline(0.25, color=viz.INK_2, ls=":", lw=1, label="random guessing = 0.25"); ax.set_ylim(0, 0.46)
+ax.bar_label(b1, fmt="%.2f", fontsize=8); ax.bar_label(b2, fmt="%.2f", fontsize=8, color=viz.INK_2)
+ax.set_xticks(x, ["new CVs", "new jobs", "both new"]); ax.set_ylabel("PR-AUC"); ax.grid(axis="x", visible=False)
+ax.legend(loc="upper left", ncol=3, fontsize=8); ax.set_title("Fit model vs baseline on three grouped splits"); plt.show()
+s = M["fit_model"]["shortcut_check"]
+print(f"A model that reads ONLY the job text: ROC-AUC {s['job_text_only_roc_auc_cv-grouped']:.2f} when jobs repeat, "
+      f"{s['job_text_only_roc_auc_job-grouped']:.2f} on new jobs.")
+print(f"Our model on both new: ROC-AUC {ev.loc['cv+job disjoint', 'roc_auc']:.2f}, PR-AUC {ev.loc['cv+job disjoint', 'pr_auc']:.2f}")"""),
+    ("md", """**The key finding:** in this dataset some jobs are labelled Good Fit much more often than others. A model
+that never looks at the CV can score 0.87 just by remembering those jobs, and drops to 0.59 on new jobs.
+Our model scores lower on the easy split but holds up when both CV and job are new, because it really
+compares the two. The numbers are modest because the labels are noisy, so we judge them against the
+baselines, not against 1.0."""),
+
+    # ------------------------------------------------------------------ 8
+    ("md", """## 8. Live demo: one CV through the whole system
+
+A made-up student CV, and six real job posts from the LinkedIn data."""),
+    ("code", """CV_TEXT = \"\"\"Computer science student, B.Sc. expected 2027. Data analysis intern at a retail company
+(June 2025 - September 2025): cleaned store data in Python and pandas, wrote SQL queries, built Tableau dashboards.
+Course projects in machine learning with scikit-learn. Skills: Python, SQL, pandas, Excel, Git, statistics.\"\"\"
+cv = fc.parse_cv(CV_TEXT)
+print("skills found:", sorted(cv.skills))
+print(f"years of experience: {cv.exp_years:.1f} | education level: {cv.edu_level} (3 = bachelor's) | SVM family: {fc.job_family(cv.text)}")"""),
+    ("md", """**Step 1, model 1: where does this person fit?**"""),
+    ("code", """place = fc.place(cv)
+top = place["family_probs"].head(5)
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={"width_ratios": [1.5, 1]})
+xy = cm.occupations[["x", "y"]].to_numpy()
+a1.scatter(*xy.T, s=6, c=viz.MUTED, edgecolors="none")
+a1.scatter(*place["xy"], s=180, marker="*", c=viz.SERIES[1], edgecolors="white", linewidths=1, zorder=3)
+a1.annotate("you", place["xy"], xytext=(8, 6), textcoords="offset points", weight="semibold")
+a1.set_xticks([]); a1.set_yticks([]); a1.grid(False); a1.set_title("Your place on the career map (910 occupations)")
+a2.barh(top.index[::-1], top.values[::-1], color=viz.SERIES[0], height=0.6); a2.set_xlim(0, 1)
+a2.grid(axis="y", visible=False); a2.set_title("GMM family probabilities")
+plt.tight_layout(); plt.show()
+place["nearest_occupations"][["title", "similarity"]].head(5)"""),
+    ("md", """**Step 2 and 3, models 2 and 3: classify and score real job posts.**"""),
+    ("code", """titles = ["Data Analyst", "Data Scientist", "Software Engineer", "Registered Nurse", "Accountant", "Paralegal"]
+sample = pd.concat([posts[posts.title.str.lower() == t.lower()].iloc[[0]] for t in titles])
+jobs = [fc.parse_job(r.title, r.text, job_id=str(i)) for i, r in sample.iterrows()]
+ranked = fc.score(cv, jobs)
+ranked["job family (SVM)"] = [fc.job_family(next(j.text for j in jobs if j.job_id == i)) for i in ranked.job_id]
+ranked[["title", "job family (SVM)", "probability", "label", "matched_skills", "missing_skills"]].round(3)"""),
+    ("md", """The two data jobs come out on top, and the nurse post comes last. The "Good Fit" label uses the
+threshold 0.204, which is low because only 1 in 4 training pairs is a Good Fit, so a few unrelated posts
+land just above it. On the website the **order** and the probability matter more than this label.
+
+**Step 4: why this score?** Each bar is one feature's push above or below an average pair. Together
+with the intercept they add up exactly to the log-odds, which the sigmoid turns into the probability.
+A bar compares this pair with an **average** training pair: "Overqualified by experience" pushes *up* here
+because this student is not overqualified at all, which is better than the average pair."""),
+    ("code", """best = next(j for j in jobs if j.job_id == ranked.job_id.iloc[0])
+e = fc.explain(cv, best)
+con = pd.DataFrame(e["contributions"]).set_index("label")["contribution"][::-1]
+fig, ax = plt.subplots(figsize=(7.5, 3.4))
+ax.barh(con.index, con.values, color=[viz.SERIES[1] if v < 0 else viz.SERIES[0] for v in con.values], height=0.6)
+ax.axvline(0, color=viz.INK_2, lw=0.8); ax.grid(axis="y", visible=False); ax.set_xlabel("push on the log-odds")
+ax.set_title(f"Why '{best.title}' scores {e['probability']:.2f}"); plt.show()
+print(f"intercept {e['intercept']:.3f} + contributions {con.sum():.3f} = {e['intercept'] + con.sum():.3f} -> sigmoid -> {e['probability']:.3f}")"""),
+    ("md", """**Step 5: what should I learn next?** The learning plan adds each missing skill in turn and measures how
+much the average fit probability over these jobs goes up."""),
+    ("code", """fc.learning_plan(cv, jobs, top_n=5).round(4)"""),
+
+    # ------------------------------------------------------------------ 9
+    ("md", """## 9. Results summary, limits and next steps"""),
+    ("code", """c, j, f = M["career_map"], M["job_classifier"], M["fit_model"]["evaluation"]["cv+job disjoint"]
+pd.DataFrame([
+    ["GMM career map", "unsupervised", "910 occupations", "ARI vs official families", f"{c['gmm_ari_vs_official_families']:.2f}", f"K-means {c['kmeans_ari_vs_official_families']:.2f}"],
+    ["Linear SVM", "supervised", f"{j['labelled_posts']:,} posts", "macro-F1 (new titles)", f"{j['grouped_cv_macro_f1']:.2f}", "accuracy " + f"{j['grouped_cv_accuracy']:.2f}"],
+    ["Linear SVM", "", f"{j['linkedin_check_posts']:,} posts", "LinkedIn consistency", f"{j['linkedin_consistency']:.0%}", f"one-family guess {j['linkedin_baseline_consistency']:.0%}"],
+    ["Logistic regression", "supervised", "8,000 pairs", "PR-AUC (new CV + new job)", f"{f['pr_auc']:.2f}", f"skill coverage {f['baseline_skill_coverage_pr_auc']:.2f}, random 0.25"],
+    ["Logistic regression", "", "8,000 pairs", "ROC-AUC (new CV + new job)", f"{f['roc_auc']:.2f}", f"skill coverage {f['baseline_skill_coverage_roc_auc']:.2f}, random 0.50"],
+], columns=["model", "type", "data", "metric", "ours", "comparison"])"""),
+    ("md", """**Limits**
+* The fit labels are noisy and come from one dataset, so the fit scores are modest (PR-AUC 0.34). The model
+  beats the baselines, but a score should be read as a guide, not a verdict.
+* The SVM's labels come from a title rule, not from people; the LinkedIn check is a loose sanity check.
+* O\\*NET describes US occupations; careers elsewhere may need different skills.
+* Skill extraction uses a fixed dictionary, so skills not on the list are missed (users can add them by hand
+  on the website).
+
+**Next steps:** collect fit labels from real recruiters, try a model that reads whole sentences instead of
+word counts, and add non-US occupation data.
+
+The website is live at https://fitcheck-vert-ten.vercel.app."""),
+
+    # ------------------------------------------------------------------ 10
+    ("md", """## 10. Try it yourself
+
+Change the CV text or the job post below and run the cell again. This is also handy if the examiner asks
+"what happens if...?"."""),
+    ("code", """MY_CV = "Web developer, B.Sc. in Computer Science. Front-end developer at a startup (2023 - present). JavaScript, React, HTML, CSS, Git."
+MY_JOB_TITLE = "Frontend Engineer"
+MY_JOB = "Build our web app in React and TypeScript, write tests with Jest, work with designers in Figma. Bachelor's degree, 2+ years of experience."
+
+me, job = fc.parse_cv(MY_CV), fc.parse_job(MY_JOB_TITLE, MY_JOB)
+e = fc.explain(me, job)
+print("top career families:", fc.place(me)["family_probs"].head(3).round(2).to_dict())
+print(f"CV family: {e['cv_family']} | job family: {e['job_family']}")
+print(f"P(Good Fit) = {e['probability']:.3f} -> {'Good Fit' if e['probability'] >= thr else 'Stretch'}")
+print("matched skills:", e["matched_skills"], "| missing skills:", e["missing_skills"])
+pd.DataFrame(e["contributions"])[["label", "value", "contribution"]].round(3)"""),
 ]
 
 

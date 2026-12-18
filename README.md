@@ -39,8 +39,11 @@ unusable on Farming, which has only 40 labelled posts.
 
 ## Where to start reading
 
-The notebooks explain the code step by step and are already executed:
+The notebooks explain the code step by step and are already executed.
+Start with the walkthrough, which covers the whole project in one place and is the notebook we present from:
 
+0. `notebooks/00_project_walkthrough.ipynb`: the problem, a system diagram, the data, how each model works
+   (with toy drawings), the results against baselines, a live demo of one CV, and a cell to try your own CV
 1. `notebooks/01_data_and_skills.ipynb`: datasets, skill extraction, profile rules, labels
 2. `notebooks/02_career_map.ipynb`: scaling, PCA, the mixture model, choosing K with BIC, K-means
 3. `notebooks/03_job_classifier.ipynb`: TF-IDF, the linear SVM, evaluation by title
